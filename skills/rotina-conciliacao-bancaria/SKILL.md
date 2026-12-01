@@ -15,6 +15,18 @@ quando ele pedir. Há dois modos:
 
 ## Fluxo
 
+### 0. Vale rodar hoje?
+A rotina é agendada para **todos os dias**, mas só segue se houver trabalho:
+- **Cobranças em aberto**: `traveos_conciliacao_bancaria` com `consulta: "pendencias"`
+  (cobranças sem movimentação vinculada), ou `consulta: "cobrancas"` com status em aberto.
+- **Vendas novas**: `traveos_metricas_vendas` com `data_inicio` = dia da última execução
+  (ou ontem) e `data_fim` = hoje; vale se `quantidade` > 0.
+
+Se não houver nem uma coisa nem outra, **pare aqui**: não sincronize nada e responda em
+uma linha ("Rotina de pagamentos <agência> — <data>: sem cobranças em aberto nem vendas
+novas, nada a conciliar"). No modo interativo, se o usuário pediu explicitamente, rode
+mesmo assim.
+
 ### 1. Sincronizar
 1. `traveos_financeiro` com `consulta: "conexoes_bancarias"`: lista as conexões, status
    e última atualização.
@@ -82,10 +94,10 @@ Valores em R$ no formato brasileiro. Datas do extrato são dia (sem hora).
 ## Agendar a rotina
 
 O horário é escolha do usuário. Ao configurar:
-1. Pergunte o horário (e dias: todos os dias ou só dias úteis).
+1. Pergunte o horário. A rotina roda **todos os dias**; o passo 0 decide se há trabalho.
 2. Salve a preferência no CRM com `registrar_contexto_salvar`, por exemplo
-   "Rotina de conciliação bancária: dias úteis às 09:00 (Brasília)". Assim qualquer IA
-   da agência sabe o horário.
+   "Rotina de conciliação bancária: todos os dias às 09:00 (Brasília), só se houver
+   cobranças em aberto ou vendas novas". Assim qualquer IA da agência sabe o horário.
 3. Crie a tarefa agendada no cliente que o usuário usa (ver `docs/rotinas.md`), com o
    prompt: *"Rode a skill rotina-conciliacao-bancaria em modo agendado."*
 4. Sugestão: se o banco demora a trazer os lançamentos, agende o sync 15 a 30 minutos

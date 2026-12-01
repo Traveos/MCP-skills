@@ -3,6 +3,10 @@
 Algumas skills são feitas para rodar sozinhas todo dia. A principal é
 `rotina-conciliacao-bancaria` (sync do banco + conciliação). O usuário escolhe o horário.
 
+## Quando a rotina de conciliação trabalha
+Agendada para **todos os dias**, mas só sincroniza e concilia se houver cobranças em
+aberto e/ou vendas novas desde a última execução. Sem isso, encerra com uma linha.
+
 ## Como a rotina funciona sem ninguém olhando
 - Ela lê, sincroniza e **prepara prévias**. As ferramentas `registrar_*` da Traveos não
   gravam sem aprovação da pessoa; cada prévia devolve um link de aprovação.
@@ -13,7 +17,7 @@ Algumas skills são feitas para rodar sozinhas todo dia. A principal é
 ## Onde agendar
 
 **Claude Desktop / Claude Code (tarefas agendadas locais):** peça ao Claude
-"agende a rotina de conciliação bancária todo dia útil às 9h". Ele cria a tarefa com o
+"agende a rotina de conciliação bancária todos os dias às 9h". Ele cria a tarefa com o
 prompt `Rode a skill rotina-conciliacao-bancaria em modo agendado.`
 O computador precisa estar ligado no horário.
 
