@@ -1,0 +1,8 @@
+{
+  "name": "traveos-mcp-skills",
+  "version": "0.1.0",
+  "description": "Skills para operar a agência com o MCP da Traveos: cotação de voos, vendas, cobrança, funil do CRM e conciliação de milhas.",
+  "author": { "name": "Traveos" },
+  "repository": "https://github.com/Traveos/MCP-skills",
+  "skills": "./skills"
+}
