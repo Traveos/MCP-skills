@@ -3,9 +3,11 @@
 Algumas skills são feitas para rodar sozinhas todo dia. A principal é
 `rotina-conciliacao-bancaria` (sync do banco + conciliação). O usuário escolhe o horário.
 
-## Quando a rotina de conciliação trabalha
-Agendada para **todos os dias**, mas só sincroniza e concilia se houver cobranças em
-aberto e/ou vendas novas desde a última execução. Sem isso, encerra com uma linha.
+## As duas rotinas de pagamento
+- **Sync e conciliação** (`rotina-conciliacao-bancaria`): a cada 1 hora. Só trabalha se
+  houver cobranças em aberto ou vendas novas; sem novidade, uma linha.
+- **Cobrança** (`rotina-cobranca`): na frequência que o usuário escolher. Monta as
+  mensagens para quem continua devendo, na conversa em que a venda foi emitida.
 
 ## Como a rotina funciona sem ninguém olhando
 - Ela lê, sincroniza e **prepara prévias**. As ferramentas `registrar_*` da Traveos não
@@ -19,7 +21,7 @@ aberto e/ou vendas novas desde a última execução. Sem isso, encerra com uma l
 ## Onde agendar
 
 **Claude Desktop / Claude Code (tarefas agendadas locais):** peça ao Claude
-"agende a rotina de conciliação bancária todos os dias às 9h". Ele cria a tarefa com o
+"agende a conciliação bancária a cada hora" ou "agende a cobrança todo dia às 10h". Ele cria a tarefa com o
 prompt `Rode a skill rotina-conciliacao-bancaria em modo agendado.`
 O computador precisa estar ligado no horário.
 
@@ -33,7 +35,7 @@ IA conectada ao MCP saiba quando a rotina roda.
 ## Rotinas candidatas
 | Rotina | Skill | Sugestão de horário |
 |---|---|---|
-| Sync, conciliação bancária e cobrança das vendas em aberto | `rotina-conciliacao-bancaria` | escolhido pelo usuário |
-| Cobranças vencidas do dia | `cobranca-de-recebiveis` | logo após a conciliação |
+| Sync e conciliação bancária | `rotina-conciliacao-bancaria` | a cada 1 hora |
+| Cobrança das vendas em aberto | `rotina-cobranca` | escolhida pelo usuário |
 | Revisão do funil | `follow-up-de-oportunidades` | início do expediente |
 | Conciliação de milhas | `conciliacao-de-milhas` | semanal |

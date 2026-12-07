@@ -1,7 +1,7 @@
 # Modelo: mensagem de cobrança de vendas em aberto
 
 Uma mensagem por conversa de destino (normalmente a conversa em que as vendas foram
-emitidas; ver o passo 17 da skill). Use exatamente este formato (WhatsApp: `*texto*`
+emitidas; ver o passo 4 da skill). Use exatamente este formato (WhatsApp: `*texto*`
 fica em negrito).
 
 ```

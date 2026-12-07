@@ -12,7 +12,7 @@ funil, fechar relatório), com as regras de negócio e de segurança da Traveos.
 skills/<nome>/SKILL.md       uma skill por pasta (frontmatter name + description)
 docs/ferramentas-mcp.md      mapa das ferramentas do MCP usadas pelas skills
 docs/como-escrever-skills.md convenções deste repositório
-docs/rotinas.md              como agendar as rotinas diárias
+docs/rotinas.md              como agendar as rotinas (conciliação a cada 1h, cobrança na frequência do usuário)
 scripts/validar.sh           checa o frontmatter de todas as skills
 ```
 
@@ -25,7 +25,8 @@ scripts/validar.sh           checa o frontmatter de todas as skills
 | `cobranca-de-recebiveis` | Achar parcelas vencidas ou a vencer e organizar a cobrança |
 | `follow-up-de-oportunidades` | Revisar o funil, achar oportunidades paradas e criar tarefas |
 | `conciliacao-de-milhas` | Revisar a conciliação de pontos (contas × estoque) e pendências |
-| `rotina-conciliacao-bancaria` | **Rotina diária**: sync do banco + conciliação bancária no horário escolhido |
+| `rotina-conciliacao-bancaria` | **Rotina a cada 1h**: sync do banco + conciliação bancária |
+| `rotina-cobranca` | **Rotina na frequência do usuário**: cobra as vendas em aberto na conversa da emissão |
 
 ## Como usar
 
