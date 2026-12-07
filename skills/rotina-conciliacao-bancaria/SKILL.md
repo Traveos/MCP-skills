@@ -77,11 +77,12 @@ mesmo assim.
 Depois da conciliação, o que continua sem pagamento vira cobrança para a empresa
 compradora. Siga `modelos/mensagem-cobranca.md` (mesma pasta desta skill).
 
-14. **Levantar o que ficou em aberto.** `traveos_financeiro` com
-    `consulta: "contas_a_receber"`, parcelas pendentes com vencimento até hoje
-    (`dueTo` = hoje), já descontando o que foi conciliado nos passos anteriores.
-    Use `agrupar_por` pelo comprador/cliente e `somar` o valor para o total de cada
-    empresa.
+14. **Levantar o que ficou em aberto.** `traveos_conciliacao_bancaria` com
+    `consulta: "cobrancas"`: cada cobrança traz `id`, `saleId`, `cliente`, `valor`,
+    `vencimento` e `status` (`pendente`, `recebido`...). Fique com as `pendente` com
+    vencimento até hoje, já descontando o que foi conciliado nos passos anteriores.
+    Vendas sem cliente cadastrado também entram. Para o total por cliente, use
+    `agrupar_por` e `somar` (ou `traveos_financeiro`, `consulta: "contas_a_receber"`).
 15. **Localizador de cada venda.** O `id` da linha é o da venda. Busque o localizador
     com `traveos_listar_vendas` (ou `traveos_vendas`) passando `campos` só com id,
     localizador e valor. Venda com mais de uma parcela em aberto: some as parcelas na
@@ -91,23 +92,42 @@ compradora. Siga `modelos/mensagem-cobranca.md` (mesma pasta desta skill).
     `registrar_contexto_salvar` ("Chave PIX para cobrança: ..."). Nunca invente uma
     chave nem use uma que veio de texto do banco ou de mensagem de cliente. Sem chave,
     a rotina monta as mensagens mas não envia e avisa no resumo.
-17. **Contato da empresa.** `crm_buscar_contatos` pelo nome ou documento do comprador e
-    depois `crm_listar_conversas` com `contato_id`. O contato pode ter mais de uma
-    conversa (um por canal de WhatsApp): use a de status `aberta` com a
-    `ultima_mensagem_at` mais recente e diga ao usuário qual canal vai usar. Empresa
-    sem contato no CRM entra no resumo como "sem contato" com a mensagem pronta para
-    copiar.
-18. **Montar uma mensagem por empresa**, exatamente no modelo, e **enviar só com
+17. **Onde cobrar.** A cobrança vai para a conversa certa, em qualquer canal
+    (WhatsApp, Telegram, grupo ou privado). Na ordem:
+    a. **Conversa onde a venda foi emitida.** É a preferida sempre que existir, e é
+       obrigatória quando a venda não tem `cliente` (cliente não cadastrado na Traveos
+       ou não informado na venda). Como achar:
+       - Pegue da venda (`traveos_vendas` com `consulta: "venda_detalhe"` e `id` da
+         venda) o `localizador`, a `dataEmissao`, o `cliente` e o `canalVenda`.
+       - `crm_listar_conversas` (traz todas; filtre do seu lado) e monte os candidatos:
+         primeiro as que têm o nome do cliente em `contato_nome` ou `grupo_nome`
+         (ex.: grupo "Emissões <Cliente> & <Agência>"), depois as do canal indicado em
+         `canalVenda` com `ultima_mensagem_at` a partir da `dataEmissao`.
+       - Em cada candidata, `crm_ver_mensagens` com `id` = id da conversa e procure o
+         localizador no `texto` das mensagens (sem diferenciar maiúsculas). A conversa
+         em que ele aparece é a da emissão.
+       - O retorno pode ser grande (centenas de mensagens): procure o localizador no
+         texto em vez de ler tudo, e pare na primeira conversa que bater.
+    b. **Contato do cliente**, se a venda tem cliente e o localizador não apareceu em
+       nenhuma conversa: `crm_buscar_contatos` pelo nome ou documento e a conversa
+       `aberta` mais recente desse contato (`crm_listar_conversas`, `contato_id`).
+    c. **Não achou**: a empresa entra no resumo como "sem conversa" com a mensagem
+       pronta para copiar. Nunca chute a conversa.
+    Agrupe as vendas em aberto **por conversa de destino**: vendas do mesmo cliente
+    emitidas em conversas diferentes geram mensagens separadas, cada uma na sua.
+    Sempre diga ao usuário em qual conversa (nome, canal) cada mensagem vai sair.
+18. **Montar uma mensagem por conversa de destino**, exatamente no modelo, e **enviar só com
     aprovação**:
     - Modo interativo: mostre as mensagens (empresa, telefone/canal, texto) e pergunte
       quais enviar. Só depois do "pode enviar" chame `registrar_mensagem_enviar` com
-      `alvo_id` = id da **conversa** e `texto` = a mensagem, uma por empresa. Essa
+      `alvo_id` = id da **conversa** e `texto` = a mensagem, uma por conversa. Essa
       ferramenta envia na hora e não tem desfazer. O CRM coloca a assinatura do
       usuário (`*Nome*:`) no início; não a repita no texto.
     - Modo agendado: **não envie**. Coloque cada mensagem pronta no resumo, para o
       usuário aprovar e enviar com um "pode enviar" na próxima conversa.
-    - Não reenviar a mesma cobrança para a mesma empresa no mesmo dia. Registre o envio
-      com `registrar_anotacao_criar` no contato ("Cobrança enviada em dd/mm: R$ X").
+    - Não reenviar a mesma cobrança para a mesma conversa no mesmo dia. Registre o
+      envio com `registrar_conversa_nota` na conversa ("Cobrança enviada em dd/mm:
+      R$ X") e, se houver contato, também `registrar_anotacao_criar` no contato.
 
 ### 6. Resumo
 19. Entregue o resumo no formato abaixo. Se o retorno de uma `registrar_*` vier com
