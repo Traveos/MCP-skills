@@ -99,15 +99,17 @@ compradora. Siga `modelos/mensagem-cobranca.md` (mesma pasta desta skill).
        ou não informado na venda). Como achar:
        - Pegue da venda (`traveos_vendas` com `consulta: "venda_detalhe"` e `id` da
          venda) o `localizador`, a `dataEmissao`, o `cliente` e o `canalVenda`.
-       - `crm_listar_conversas` (traz todas; filtre do seu lado) e monte os candidatos:
-         primeiro as que têm o nome do cliente em `contato_nome` ou `grupo_nome`
-         (ex.: grupo "Emissões <Cliente> & <Agência>"), depois as do canal indicado em
-         `canalVenda` com `ultima_mensagem_at` a partir da `dataEmissao`.
-       - Em cada candidata, `crm_ver_mensagens` com `id` = id da conversa e procure o
-         localizador no `texto` das mensagens (sem diferenciar maiúsculas). A conversa
-         em que ele aparece é a da emissão.
-       - O retorno pode ser grande (centenas de mensagens): procure o localizador no
-         texto em vez de ler tudo, e pare na primeira conversa que bater.
+       - `crm_listar_conversas` com `search` = localizador. O CRM procura o código em
+         todas as conversas de todos os canais, inclusive dentro dos PDFs, e devolve
+         só as que batem, com `trecho_encontrado`. Use `search`; outros nomes de
+         parâmetro (`busca`) são ignorados e trazem a lista inteira.
+       - Confira o `trecho_encontrado`: o código precisa aparecer como localizador,
+         não como parte de um nome. Se vier mais de uma conversa, prefira a que tem a
+         mensagem de emissão (ex.: "Localizador Gol: XXXXXX") e, empatando, a mais
+         recente. Para ver a mensagem em si, `crm_ver_mensagens` com `id` da conversa
+         e `search` = localizador.
+       - Nunca abra conversa por conversa para procurar: é lento e traz conversas
+         pessoais inteiras.
     b. **Conversa do cliente**, se a venda tem cliente e o localizador não apareceu em
        nenhuma conversa: prefira o grupo de emissões com o nome do cliente
        (`grupo_nome`); se não houver, `crm_buscar_contatos` pelo nome ou documento e a
