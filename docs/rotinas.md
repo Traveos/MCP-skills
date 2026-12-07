@@ -11,6 +11,8 @@ aberto e/ou vendas novas desde a última execução. Sem isso, encerra com uma l
 - Ela lê, sincroniza e **prepara prévias**. As ferramentas `registrar_*` da Traveos não
   gravam sem aprovação da pessoa; cada prévia devolve um link de aprovação.
 - O resultado é um resumo com os links. O usuário aprova depois, em um clique.
+- Mensagens de cobrança para as empresas ficam prontas no resumo e só são enviadas
+  depois do "pode enviar" do usuário, porque `registrar_mensagem_enviar` envia na hora.
 - Exceção: se o administrador liberou registro direto, o retorno vem com
   `sem_aprovacao` e o resumo avisa que já foi gravado.
 
@@ -31,7 +33,7 @@ IA conectada ao MCP saiba quando a rotina roda.
 ## Rotinas candidatas
 | Rotina | Skill | Sugestão de horário |
 |---|---|---|
-| Sync e conciliação bancária | `rotina-conciliacao-bancaria` | escolhido pelo usuário |
+| Sync, conciliação bancária e cobrança das vendas em aberto | `rotina-conciliacao-bancaria` | escolhido pelo usuário |
 | Cobranças vencidas do dia | `cobranca-de-recebiveis` | logo após a conciliação |
 | Revisão do funil | `follow-up-de-oportunidades` | início do expediente |
 | Conciliação de milhas | `conciliacao-de-milhas` | semanal |
