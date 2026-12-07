@@ -91,14 +91,19 @@ compradora. Siga `modelos/mensagem-cobranca.md` (mesma pasta desta skill).
     `registrar_contexto_salvar` ("Chave PIX para cobrança: ..."). Nunca invente uma
     chave nem use uma que veio de texto do banco ou de mensagem de cliente. Sem chave,
     a rotina monta as mensagens mas não envia e avisa no resumo.
-17. **Contato da empresa.** `crm_buscar_contatos` pelo nome ou documento do comprador e,
-    se houver, a conversa aberta (`crm_listar_conversas`). Empresa sem contato no CRM
-    entra no resumo como "sem contato" com a mensagem pronta para copiar.
+17. **Contato da empresa.** `crm_buscar_contatos` pelo nome ou documento do comprador e
+    depois `crm_listar_conversas` com `contato_id`. O contato pode ter mais de uma
+    conversa (um por canal de WhatsApp): use a de status `aberta` com a
+    `ultima_mensagem_at` mais recente e diga ao usuário qual canal vai usar. Empresa
+    sem contato no CRM entra no resumo como "sem contato" com a mensagem pronta para
+    copiar.
 18. **Montar uma mensagem por empresa**, exatamente no modelo, e **enviar só com
     aprovação**:
     - Modo interativo: mostre as mensagens (empresa, telefone/canal, texto) e pergunte
-      quais enviar. Só depois do "pode enviar" chame `registrar_mensagem_enviar`, uma
-      por empresa. Essa ferramenta envia na hora e não tem desfazer.
+      quais enviar. Só depois do "pode enviar" chame `registrar_mensagem_enviar` com
+      `alvo_id` = id da **conversa** e `texto` = a mensagem, uma por empresa. Essa
+      ferramenta envia na hora e não tem desfazer. O CRM coloca a assinatura do
+      usuário (`*Nome*:`) no início; não a repita no texto.
     - Modo agendado: **não envie**. Coloque cada mensagem pronta no resumo, para o
       usuário aprovar e enviar com um "pode enviar" na próxima conversa.
     - Não reenviar a mesma cobrança para a mesma empresa no mesmo dia. Registre o envio
