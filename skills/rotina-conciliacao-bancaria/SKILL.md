@@ -108,9 +108,14 @@ compradora. Siga `modelos/mensagem-cobranca.md` (mesma pasta desta skill).
          em que ele aparece é a da emissão.
        - O retorno pode ser grande (centenas de mensagens): procure o localizador no
          texto em vez de ler tudo, e pare na primeira conversa que bater.
-    b. **Contato do cliente**, se a venda tem cliente e o localizador não apareceu em
-       nenhuma conversa: `crm_buscar_contatos` pelo nome ou documento e a conversa
-       `aberta` mais recente desse contato (`crm_listar_conversas`, `contato_id`).
+    b. **Conversa do cliente**, se a venda tem cliente e o localizador não apareceu em
+       nenhuma conversa: prefira o grupo de emissões com o nome do cliente
+       (`grupo_nome`); se não houver, `crm_buscar_contatos` pelo nome ou documento e a
+       conversa `aberta` mais recente desse contato (`crm_listar_conversas`,
+       `contato_id`). Avise o usuário que o localizador não foi encontrado e que o
+       destino foi escolhido pelo nome. Cuidado com localizador que também é parte de
+       um nome (ex.: o nome da empresa): só vale como achado a mensagem em que ele
+       aparece como localizador, não como nome.
     c. **Não achou**: a empresa entra no resumo como "sem conversa" com a mensagem
        pronta para copiar. Nunca chute a conversa.
     Agrupe as vendas em aberto **por conversa de destino**: vendas do mesmo cliente
